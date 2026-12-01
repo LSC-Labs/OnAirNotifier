@@ -142,6 +142,17 @@ git push origin v1.0.7
 
 The workflow attaches both files to a GitHub release. The links under [Download](#download) always point to the latest release. A manual run (*Actions → Build release packages → Run workflow*) only builds the zip files as workflow artifacts and does not create a release.
 
+#### Code signing in the workflow
+
+The workflow signs `OnAirNotifier.exe`, `OnAirNotifier.dll` and `PLibNetCore.dll` (with an SHA-256 signature and a timestamp) using the certificate stored in two repository secrets (*Settings → Secrets and variables → Actions*):
+
+| Secret                   | Value                                                  |
+|--------------------------|--------------------------------------------------------|
+| `CODE_SIGN_PFX_BASE64`   | The `.pfx` file, base64 encoded                        |
+| `CODE_SIGN_PFX_PASSWORD` | The `.pfx` password (only needed if the file has one)  |
+
+Create the base64 value with `base64 -i "LSC-Labs_(Code_Sign).pfx" | pbcopy` (macOS) or `[Convert]::ToBase64String([IO.File]::ReadAllBytes("LSC-Labs_(Code_Sign).pfx")) | Set-Clipboard` (PowerShell). If `CODE_SIGN_PFX_BASE64` is not set, the packages are built unsigned and the run shows a warning.
+
 To build the same packages locally (on Windows; on macOS/Linux add `-p:EnableWindowsTargeting=true`):
 
 ```bash

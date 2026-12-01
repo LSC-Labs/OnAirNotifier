@@ -64,6 +64,48 @@ jobs:
           -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none -p:DebugSymbols=false
           -o out/runtime/OnAirNotifier
 
+      # Signs the program files with the code signing certificate from the repository secrets:
+      #   CODE_SIGN_PFX_BASE64   - the .pfx file, base64 encoded
+      #   CODE_SIGN_PFX_PASSWORD - its password (optional, leave unset if the .pfx has none)
+      # Without CODE_SIGN_PFX_BASE64 the packages are built unsigned.
+      - name: Sign program files
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.CODE_SIGN_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.CODE_SIGN_PFX_PASSWORD }}
+        run: |
+          if (-not $env:PFX_BASE64) {
+            Write-Host "::warning::Secret CODE_SIGN_PFX_BASE64 is not set - packages are not signed."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+                        Sort-Object FullName -Descending | Select-Object -First 1
+            if (-not $signtool) { throw "signtool.exe not found" }
+
+            # Only our own assemblies - the .NET runtime files are already signed by Microsoft
+            $files = foreach ($dir in 'out/standalone/OnAirNotifier', 'out/runtime/OnAirNotifier') {
+              foreach ($name in 'OnAirNotifier.exe', 'OnAirNotifier.dll', 'PLibNetCore.dll') { Join-Path $dir $name }
+            }
+
+            $signArgs = @('sign', '/f', $pfx, '/fd', 'sha256', '/tr', 'http://timestamp.digicert.com', '/td', 'sha256')
+            if ($env:PFX_PASSWORD) { $signArgs += @('/p', $env:PFX_PASSWORD) }
+
+            & $signtool.FullName @signArgs @files
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
+
+            $files | ForEach-Object {
+              $sig = Get-AuthenticodeSignature $_
+              Write-Host "$_ : $($sig.SignerCertificate.Subject) / timestamp: $($null -ne $sig.TimeStamperCertificate)"
+            }
+          }
+          finally {
+            Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+          }
+
       - name: Create zip files
         shell: pwsh
         run: |
