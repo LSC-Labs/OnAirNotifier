@@ -27,16 +27,19 @@ Build or flash the light as described in that repository. Then enter its address
    The app watches these keys through WMI (`RegistryTreeChangeEvent`). A device counts as "in use" while an application has an open usage entry. See `Controls/CMediaNodeWatcher.cs`.
 2. **Notification.** When the state changes, the app calls the light's REST endpoints. See `Controls/COnAirDevice.cs` and `Models/DeviceRequest.cs`:
 
-   | Endpoint      | Meaning                                  |
-   |---------------|------------------------------------------|
-   | `/audio/on`   | Microphone in use                        |
-   | `/audio/off`  | Microphone no longer in use              |
-   | `/video/on`   | Camera in use                            |
-   | `/video/off`  | Camera no longer in use                  |
-   | `/media/off`  | Force everything off                     |
-   | `/status`     | Device status as JSON (Wi-Fi, clients, on-air state) |
+   | Endpoint     | Meaning                                                  |
+   |--------------|----------------------------------------------------------|
+   | `/audio/on`  | Microphone in use                                        |
+   | `/audio/off` | Microphone no longer in use                              |
+   | `/video/on`  | Camera in use                                            |
+   | `/video/off` | Camera no longer in use                                  |
+   | `/media/off` | Camera and microphone off for this client (sent on exit) |
+   | `/status`    | Device status as JSON (Wi-Fi, clients, on-air state)     |
+
+   The light identifies each client by its IP address, so the on/off calls only change this PC's entry.
 
 3. **Status and resync.** The app polls `/status` about every 10 seconds to show the light's state. It also re-sends its own state every 10 minutes, so the light recovers after a reboot.
+4. **Exit.** When the app is closed (including Windows logoff/shutdown), it sends `/media/off` so this PC no longer keeps the light on.
 
 ### Settings
 

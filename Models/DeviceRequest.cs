@@ -54,7 +54,7 @@ namespace OnAirNotifier.Models
                 case Command.SetMicrophoneOff:  strCommand = "/audio/off";  break;
                 case Command.SetCameraOn:       strCommand = "/video/on";   break;
                 case Command.SetCameraOff:      strCommand = "/video/off";  break;
-                case Command.ForceMediaOff:     strCommand = "/media/off";  break;
+                case Command.ForceMediaOff:     strCommand = "/media/off";  break;  // camera + microphone off (this client only)
             }
             return strCommand;
         }

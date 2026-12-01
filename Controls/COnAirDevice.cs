@@ -75,6 +75,33 @@ namespace OnAirNotifier.Controls
             oWebClient.Dispose();
         }
 
+        /// <summary>
+        /// Deregister this client from the OnAir light (on exit):
+        /// "/media/off" switches camera and microphone off for this client only (identified by its IP),
+        /// other clients are not affected. The firmware has no explicit "remove client" call.
+        /// Sent synchronously with a short timeout, as the application is about to terminate.
+        /// No further requests are sent afterwards.
+        /// </summary>
+        public void deregister()
+        {
+            if (m_bDisposed) return;
+            m_bDisposed = true;
+
+            string strUrl = Address + new DeviceRequest().getRestCommandURL(DeviceRequest.Command.ForceMediaOff);
+            try
+            {
+                Appl.Log.logInfo("Deregister from OnAir light : {0}", strUrl);
+                using var oTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                using var oRequest = new HttpRequestMessage(HttpMethod.Get, strUrl);
+                using var oResponse = oWebClient.Send(oRequest, oTimeout.Token);
+                Appl.Log.logInfo(" - deregister result : {0}", oResponse.StatusCode);
+            }
+            catch (Exception ex)
+            {
+                Appl.Log.logException(ex, "Deregister from OnAir light : {0}", strUrl);
+            }
+        }
+
         #region Operation on the remote OnAir Light
         public void switchOnOff(Device eDevice, bool bOn)
         {

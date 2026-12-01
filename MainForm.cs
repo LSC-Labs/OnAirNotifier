@@ -192,6 +192,8 @@ namespace OnAirNotifier
             m_oStatusTimer.Dispose();
             m_oUpdateTimer.Stop();
             m_oUpdateTimer.Dispose();
+            // Switch this client off on the light, otherwise it stays "on air" until the device timeout
+            oOnAirDevice.deregister();
             oOnAirDevice.Dispose();
             if (m_oTrayIcon != null)
             {
@@ -302,7 +304,7 @@ namespace OnAirNotifier
 
         /// <summary>
         /// Exit the application...
-        /// TODO: Deregister this node from the AirLight
+        /// (the client is deregistered from the OnAir light in MainForm_FormClosing)
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
