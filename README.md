@@ -7,7 +7,7 @@ A small Windows tray application that tells an **"On Air" light** in your networ
 | Package                                                                                                                                         | Contents                                                                                                           |
 |-------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
 | [OnAirNotifier-win-x64-standalone.zip](https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64-standalone.zip) | Standalone: includes the .NET runtime. Unzip and start `OnAirNotifier.exe`.                                        |
-| [OnAirNotifier-win-x64.zip](https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64.zip)                       | Program files only. Requires the [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0). |
+| [OnAirNotifier-win-x64.zip](https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64.zip)                       | Program files only. Requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
 All versions are listed on the [releases page](https://github.com/LSC-Labs/OnAirNotifier/releases).
 
@@ -122,7 +122,7 @@ Command line options are defined in `Arguments.xml`. One example is `LogFile:<pa
 ## Repository layout
 
 ```
-OnAirNotifier.sln / .csproj   WinForms application (.NET 8, Windows only)
+OnAirNotifier.sln / .csproj   WinForms application (.NET 10 LTS, Windows only)
 Controls/                     Media watchers (camera/microphone), REST client for the light, update check
 Models/                       Request/response and device status models
 Data/                         Settings, localization and application messages
@@ -137,9 +137,9 @@ libs/PLibNetCoreV4/           Git submodule: PLibNetCore library (application ru
 
 ### Prerequisites
 
-- **.NET 8 SDK** or newer
+- **.NET 10 SDK** or newer
 - **Windows 10/11** to run the app. Building on macOS or Linux also works, see below.
-- Optional: **Visual Studio 2022** (workload ".NET desktop development") for the designer and ClickOnce publishing
+- Optional: **Visual Studio 2026** (workload ".NET desktop development") for the designer and ClickOnce publishing
 - Access to the library repository `https://git.liebl-online.ddnss.de/lsc-labs/PLibNetCoreV4.git`
 
 ### 1. Clone including the submodule
@@ -177,7 +177,7 @@ dotnet build OnAirNotifier.sln -c Release
 dotnet build OnAirNotifier.sln -c Release -p:EnableWindowsTargeting=true
 ```
 
-The output is written to `bin/<Configuration>/net8.0-windows/OnAirNotifier.exe`.
+The output is written to `bin/<Configuration>/net10.0-windows/OnAirNotifier.exe`.
 
 > Debug builds write a log to `C:\temp\OnAirNotifier.log`.
 
@@ -188,7 +188,7 @@ The workflow [.github/workflows/release.yml](.github/workflows/release.yml) buil
 | File                                   | Contents                                              |
 |----------------------------------------|-------------------------------------------------------|
 | `OnAirNotifier-win-x64-standalone.zip` | Self-contained, includes the .NET runtime             |
-| `OnAirNotifier-win-x64.zip`            | Framework-dependent, needs the .NET 8 Desktop Runtime |
+| `OnAirNotifier-win-x64.zip`            | Framework-dependent, needs the .NET 10 Desktop Runtime |
 
 To create a release, push a version tag. The tag sets the program version:
 
@@ -224,7 +224,7 @@ There are three publish profiles in `Properties/PublishProfiles/`:
 | Profile             | Runtime                      | Description                         |
 |---------------------|------------------------------|-------------------------------------|
 | `ClickOnceProfile`  | framework-dependent, any CPU | ClickOnce install with auto-update  |
-| `DotNet-Runtime`    | framework-dependent, win-x64 | Requires the .NET 8 Desktop Runtime |
+| `DotNet-Runtime`    | framework-dependent, win-x64 | Requires the .NET 10 Desktop Runtime |
 | `DotNet-Standalone` | self-contained, win-x64      | Includes the .NET runtime           |
 
 Publish from Visual Studio: right-click the project, choose **Publish**, then select the profile.

@@ -1,4 +1,5 @@
-﻿using OnAirNotifier.Controls;
+﻿using System.ComponentModel;
+using OnAirNotifier.Controls;
 using OnAirNotifier.Data;
 using PLibNet.Application;
 using Strings = OnAirNotifier.Properties.Strings;
@@ -144,26 +145,31 @@ namespace OnAirNotifier.Forms
         }
 
         #region Form Properties
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string LightStateUrl
         {
             get { return this.tbLampState.Text; }
             set { this.tbLampState.Text = value; }
         }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool AlwaysOnTop
         {
             get { return this.cbAlwysOnTop.Checked; }
             set { this.cbAlwysOnTop.Checked = value; }
         }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool MinimizeToTray
         {
             get { return this.cbMinimizeToTray.Checked; }
             set { this.cbMinimizeToTray.Checked = value; }
         }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool AutoStartWithLogon
         {
             get { return this.cbAutostart.Checked; }
             set { this.cbAutostart.Checked = value; }
         }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool CheckForUpdates
         {
             get { return this.cbCheckForUpdates.Checked; }
@@ -173,6 +179,7 @@ namespace OnAirNotifier.Forms
         /// <summary>
         /// Selected UI language ("" = system default)
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Language
         {
             get { return (cbLanguage.SelectedItem as LanguageItem)?.Code ?? ""; }
