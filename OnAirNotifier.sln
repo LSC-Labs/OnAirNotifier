@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OnAirNotifier", "OnAirNotifier.csproj", "{DEDB9AC5-A6DA-279E-0038-B2B8635D284A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PLibNetCore", "libs\PLibNetCoreV4\PLibNetCore.csproj", "{587F8B44-2E3F-9539-FA0A-8D748E38AEF4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DEDB9AC5-A6DA-279E-0038-B2B8635D284A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DEDB9AC5-A6DA-279E-0038-B2B8635D284A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DEDB9AC5-A6DA-279E-0038-B2B8635D284A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DEDB9AC5-A6DA-279E-0038-B2B8635D284A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{587F8B44-2E3F-9539-FA0A-8D748E38AEF4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{587F8B44-2E3F-9539-FA0A-8D748E38AEF4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{587F8B44-2E3F-9539-FA0A-8D748E38AEF4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{587F8B44-2E3F-9539-FA0A-8D748E38AEF4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E17EF928-C147-4CDC-ADDE-D144BC15DE02}
+	EndGlobalSection
+EndGlobal

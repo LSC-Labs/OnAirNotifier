@@ -1,0 +1,3 @@
+[submodule "libs/PLibNetCoreV4"]
+	path = libs/PLibNetCoreV4
+	url = https://git.liebl-online.ddnss.de/lsc-labs/PLibNetCoreV4.git

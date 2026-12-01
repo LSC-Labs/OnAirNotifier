@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Mit XMLSpy v2016 rel. 2 sp1 (x64) (http://www.altova.com) von P.Liebl (UniCredit Business Integrated Solutions S.C.p.A.) bearbeitet -->
+<!--W3C Schema erstellt mit XMLSpy v2016 sp1 (x64) (http://www.altova.com)-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+	<xs:complexType name="Root">
+		<xs:sequence minOccurs="0" maxOccurs="unbounded">
+			<xs:element ref="Argument" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="DetailsString" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attribute name="DefaultArguments">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="0"/>
+					<xs:enumeration value="1"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="caseSensitive">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="0"/>
+					<xs:enumeration value="1"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="mapUnnamedArgsTo"/>
+		<xs:attribute name="useJoinedSwitches" type="xs:boolean"/>
+	</xs:complexType>
+	<xs:element name="Root" type="Root"/>
+	<xs:complexType name="InitValue" mixed="true"/>
+	<xs:element name="InitValue" type="InitValue"/>
+	<xs:complexType name="HelpString" mixed="true"/>
+	<xs:element name="HelpString" type="HelpString"/>
+	<xs:complexType name="DetailsString" mixed="true"/>
+	<xs:element name="DetailsString" type="DetailsString"/>
+	<xs:complexType name="Argument">
+		<xs:sequence>
+			<xs:element ref="InitValue" minOccurs="0"/>
+			<xs:element name="ValidationMask" minOccurs="0"/>
+			<xs:element ref="HelpString" minOccurs="0"/>
+			<xs:element ref="DetailsString" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attribute name="Name" use="required"/>
+		<xs:attribute name="Type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="EVENT"/>
+					<xs:enumeration value="XPATH"/>
+					<xs:enumeration value="STRING"/>
+					<xs:enumeration value="BOOLEAN"/>
+					<xs:enumeration value="INTEGER"/>
+					<xs:enumeration value="ARG_FILE_INPUT"/>
+					<xs:enumeration value="ARG_FILE_OUTPUT"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="Mode" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="HIDDEN"/>
+					<xs:enumeration value="OPTIONAL"/>
+					<xs:enumeration value="REQUIRED"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="MultiValue">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="0"/>
+					<xs:enumeration value="1"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="UserObject" type="xs:string"/>
+	</xs:complexType>
+	<xs:element name="Argument" type="Argument"/>
+</xs:schema>

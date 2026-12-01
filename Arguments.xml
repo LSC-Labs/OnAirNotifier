@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    Document   : Arguments.xml
+    Author     : Peter Liebl
+    Description:
+        Argumentenliste für OnAirNotifier
+-->
+
+<root DefaultArguments="1">
+  <Argument Name="LogFile:" Mode="OPTIONAL" Type="STRING" MultiValue="1">
+    <InitValue></InitValue>
+    <HelpString>Write all information to this logfiles.</HelpString>
+    <DetailsString>You can specify more than one logfile.</DetailsString>
+  </Argument>
+
+  <Argument Name="Debug" Mode="HIDDEN" Type="BOOLEAN">
+    <InitValue>0</InitValue>
+  </Argument>
+
+  <Argument Name="LogLevel:" Mode="HIDDEN" Type="INTEGER">
+    <InitValue>5</InitValue>
+  </Argument>
+
+</root>
