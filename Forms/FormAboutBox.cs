@@ -46,7 +46,7 @@ namespace OnAirNotifier.Forms
         {
             get
             {
-                return Assembly.GetExecutingAssembly().GetName().Version.ToString();
+                return Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "";
             }
         }
 

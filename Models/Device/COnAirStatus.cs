@@ -13,7 +13,7 @@ namespace OnAirNotifier.Models.Device
             public string client = string.Empty;
             public bool isCamOn = false;
             public bool isMicOn = false;
-            public int lastUpd = 0;
+            public long lastUpd = 0;
         }
         public bool isMicOn = false;
         public bool isCamOn = false;

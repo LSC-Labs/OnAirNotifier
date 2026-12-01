@@ -43,6 +43,9 @@ namespace OnAirNotifier
 
             // Currently only one device is in place...
             oOnAirDevice = new COnAirDevice(Data.Settings.OnAirLightUrl);
+
+            Shown += MainForm_Shown;
+            Resize += MainForm_Resize;
         }
         void InitializeData()
         {
@@ -67,7 +70,8 @@ namespace OnAirNotifier
                 {
                     try
                     {
-                        if (bAutoStart) oKey.SetValue(strProgName, strProgPath);
+                        // Quote the path - it may contain spaces (e.g. user profile name)
+                        if (bAutoStart) oKey.SetValue(strProgName, "\"" + strProgPath + "\"");
                         else oKey.DeleteValue(strProgName, false);
                     }
                     catch (Exception ex)
@@ -87,7 +91,7 @@ namespace OnAirNotifier
         /// <param name="oSender"></param>
         /// <param name="oMsg"></param>
         /// <param name="nType"></param>
-        void funcUpdateStatus(object oSender, object oMsg, int nType)
+        void funcUpdateStatus(object? oSender, object? oMsg, int nType)
         {
             if (oMsg is DeviceStatus)
             {
@@ -115,9 +119,14 @@ namespace OnAirNotifier
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // Restore the last windows information
-            Location = Properties.Settings.Default.WindowPosition;
-            Size = Properties.Settings.Default.WindowSize;
+            // Restore the last windows information - but only if it is still visible
+            // on one of the screens (e.g. a second monitor may have been removed)
+            Rectangle oLastBounds = new Rectangle(Properties.Settings.Default.WindowPosition, Properties.Settings.Default.WindowSize);
+            if (Screen.AllScreens.Any(oScreen => oScreen.WorkingArea.IntersectsWith(oLastBounds)))
+            {
+                Location = oLastBounds.Location;
+                Size = oLastBounds.Size;
+            }
 
             TopMost = Data.Settings.AlwaysOnTop;
             if (Data.Settings.MinimizeToTray) this.WindowState = FormWindowState.Minimized;
@@ -125,8 +134,9 @@ namespace OnAirNotifier
             loadTrayIcon();
 
             updateOnAirStatus();
-            m_oWebCamWatcher.startWatching(updateOnAirStatus);
-            m_oMicrophoneWatcher.startWatching(updateOnAirStatus);
+            // If the registry watcher (WMI) is not available, the status timer still detects changes
+            startWatcher(m_oWebCamWatcher, "webcam");
+            startWatcher(m_oMicrophoneWatcher, "microphone");
             m_oStatusTimer.Tick += new EventHandler(OnStatusTimer);
             m_oStatusTimer.Interval = 1000;
             m_oStatusTimer.Start();
@@ -135,6 +145,43 @@ namespace OnAirNotifier
             m_oUpdateTimer.Start();
 
             oOnAirDevice.requestStatus();
+        }
+
+        private void startWatcher(CMediaNodeWatcher oWatcher, string strName)
+        {
+            try
+            {
+                oWatcher.startWatching(updateOnAirStatus);
+            }
+            catch (Exception ex)
+            {
+                Appl.Log.logException(ex, "Starting {0} watcher - falling back to polling", strName);
+            }
+        }
+
+        /// <summary>
+        /// Start minimized in the tray, if configured.
+        /// Must be done after the form was shown, otherwise the form becomes visible again.
+        /// </summary>
+        private void MainForm_Shown(object? sender, EventArgs e)
+        {
+            if (Data.Settings.MinimizeToTray)
+            {
+                WindowState = FormWindowState.Minimized;
+                Hide();
+            }
+        }
+
+        /// <summary>
+        /// Minimize to tray: hide the window (and the taskbar button) when it is minimized.
+        /// The window can be restored via the tray icon.
+        /// </summary>
+        private void MainForm_Resize(object? sender, EventArgs e)
+        {
+            if (WindowState == FormWindowState.Minimized && Visible && Data.Settings.MinimizeToTray)
+            {
+                Hide();
+            }
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -167,16 +214,27 @@ namespace OnAirNotifier
         int nStatusRequestCounter = 0;
         bool bIsNormalIconActiv = false;
 
-        private void OnStatusTimer(object myObject, EventArgs myEventArgs)
+        // Last state sent to the OnAir device (null = nothing sent yet)
+        bool? m_bLastSentCamInUse;
+        bool? m_bLastSentMicInUse;
+
+        private void OnStatusTimer(object? myObject, EventArgs myEventArgs)
         {
             // Every 10 seconds - ask the OnAirDevice...
-            if (nStatusRequestCounter++ > 10)
+            if (++nStatusRequestCounter >= 10)
             {
                 oOnAirDevice.requestStatus();
                 nStatusRequestCounter = 0;
             }
             bool bIsCamActiv = isLocalCameraInUse();
             bool bIsMicActiv = isLocalMicrophoneInUse();
+
+            // Fallback if a registry change event was missed (or WMI is not available):
+            // send the new state as soon as it differs from the last one sent.
+            if (bIsCamActiv != m_bLastSentCamInUse || bIsMicActiv != m_bLastSentMicInUse)
+            {
+                updateOnAirStatus();
+            }
             updateTrayIcon(bIsCamActiv, bIsMicActiv);
             if (bIsCamActiv || bIsMicActiv)
             {
@@ -189,7 +247,7 @@ namespace OnAirNotifier
             }
         }
 
-        private void OnUpdateTimer(object myObject, EventArgs myEventArgs)
+        private void OnUpdateTimer(object? myObject, EventArgs myEventArgs)
         {
             updateOnAirStatus();
         }
@@ -347,6 +405,8 @@ namespace OnAirNotifier
             oOnAirDevice.switchOnOff(COnAirDevice.Device.Microphone, bIsMicInUse);
             oOnAirDevice.switchOnOff(COnAirDevice.Device.Camera, bIsCamInUse);
             oOnAirDevice.requestStatus();
+            m_bLastSentCamInUse = bIsCamInUse;
+            m_bLastSentMicInUse = bIsMicInUse;
 
             // switchOnAirDeviceLight(bInUse);
         }

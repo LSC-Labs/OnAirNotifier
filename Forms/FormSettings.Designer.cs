@@ -165,12 +165,7 @@
         private GroupBox groupBoxOnAirLight;
         private CheckBox cbMinimizeToTray;
         private CheckBox cbAlwysOnTop;
-        private Button btnEditUrls;
-        private TextBox tbLightOff;
-        private TextBox tbLightOn;
         private TextBox tbLampState;
-        private Label labelLightOff;
-        private Label labelLightOn;
         private Label labelAddress;
         private Button btnEscape;
         private Button btnOK;

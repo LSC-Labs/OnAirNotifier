@@ -47,7 +47,7 @@ You can change these in the settings dialog of the app:
 | On Air light URL      | `http://onairlight` | Base URL of the On Air light                   |
 | Always on top         | off                 | Keep the main window above other windows       |
 | Minimize to tray      | off                 | Start minimized in the system tray             |
-| Start with logon      | off                 | Registers the app under `HKCU\...\Run`         |
+| Start with logon      | on                  | Registers the app under `HKCU\...\Run`         |
 
 Command line options are defined in `Arguments.xml`. One example is `LogFile:<path>`, which writes a log file.
 

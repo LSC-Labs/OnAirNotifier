@@ -34,8 +34,15 @@ namespace OnAirNotifier.Controls
             Timeout = TimeSpan.FromSeconds(10)
         };
 
+        /// <summary>
+        /// Requests are sent one after the other, so switch commands
+        /// cannot overtake each other and leave the light in a wrong state.
+        /// </summary>
+        private readonly SemaphoreSlim m_oRequestLock = new SemaphoreSlim(1, 1);
+        private volatile bool m_bDisposed;
+
         public COnAirDevice(string strAddress) {
-            Address = strAddress;
+            Address = normalizeAddress(strAddress);
         }
 
         /// <summary>
@@ -45,11 +52,26 @@ namespace OnAirNotifier.Controls
 
         public void setAddress(string strAddress)
         {
-            Address = strAddress;
+            Address = normalizeAddress(strAddress);
+        }
+
+        /// <summary>
+        /// Adds a missing "http://" and removes trailing slashes,
+        /// as the REST commands are appended with a leading "/".
+        /// </summary>
+        private static string normalizeAddress(string strAddress)
+        {
+            string strResult = (strAddress ?? "").Trim();
+            if (strResult.Length > 0 && !strResult.Contains("://"))
+            {
+                strResult = "http://" + strResult;
+            }
+            return strResult.TrimEnd('/');
         }
 
         public void Dispose()
         {
+            m_bDisposed = true;
             oWebClient.Dispose();
         }
 
@@ -117,12 +139,27 @@ namespace OnAirNotifier.Controls
         }
         private async void callService(DeviceRequest.Command eDeviceCommand)
         {
+            if (m_bDisposed) return;
+
             DeviceRequest  oRequest = new DeviceRequest();
             DeviceResponse oResponse = new DeviceResponse(eDeviceCommand);
 
             string strUrl = Address + oRequest.getRestCommandURL(eDeviceCommand);
+
+            // Status requests are only informational: skip them while another request is running,
+            // so they cannot pile up when the light is unreachable. Switch commands are queued.
+            if (eDeviceCommand == DeviceRequest.Command.GetStatus)
+            {
+                if (!m_oRequestLock.Wait(0)) return;
+            }
+            else
+            {
+                await m_oRequestLock.WaitAsync();
+            }
+
             try
             {
+                if (m_bDisposed) return;
                 Appl.Log.logInfo("Calling service : {0}", strUrl);
                 using var response = await oWebClient.GetAsync(strUrl);
                 oResponse.RC = response.StatusCode == System.Net.HttpStatusCode.OK ? DeviceResponse.ResponseCode.Success : DeviceResponse.ResponseCode.Failure;
@@ -139,7 +176,11 @@ namespace OnAirNotifier.Controls
                 serviceCallBack(oResponse);
             } catch(Exception ex)
             {
-                Appl.Log.logException(ex, "Calling Service : {0}", strUrl);
+                if (!m_bDisposed) Appl.Log.logException(ex, "Calling Service : {0}", strUrl);
+            }
+            finally
+            {
+                m_oRequestLock.Release();
             }
             // this.funcStatusCallBack(this, oStatusMessage);
         }

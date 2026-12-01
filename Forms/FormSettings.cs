@@ -14,9 +14,6 @@ namespace OnAirNotifier.Forms
 {
     public partial class FormSettings : Form
     {
-        private bool _extendedUrls = false;
-        private string _onSuffix = "/on";
-        private string _offSuffix = "/off";
 
         public FormSettings()
         {

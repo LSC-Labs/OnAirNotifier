@@ -12,8 +12,8 @@ namespace OnAirNotifier.Models
         public string prog_name = string.Empty;
         public string prog_version = string.Empty;
         public string uptime = string.Empty;
-        public int starttime;
-        public int now;
+        public long starttime;
+        public long now;
 
         public CAppStatus app = new CAppStatus();
         public COnAirStatus onair = new COnAirStatus();
