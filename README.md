@@ -11,6 +11,50 @@ A small Windows tray application that tells an **"On Air" light** in your networ
 
 All versions are listed on the [releases page](https://github.com/LSC-Labs/OnAirNotifier/releases).
 
+### Signature and Windows SmartScreen
+
+The program files (`OnAirNotifier.exe`, `OnAirNotifier.dll`, `PLibNetCore.dll`) are signed with a code signing certificate issued by the LSC Labs certificate authority:
+
+```text
+LSC-CA (root)  →  LSC-Labs (intermediate CA)  →  LSC-Labs (code signing)
+```
+
+The LSC Labs CA is a private CA. Windows does not know it out of the box. Two separate mechanisms are involved:
+
+#### 1. Trusting the signature (LSC-CA root certificate)
+
+Without the root certificate, Windows treats the signature as untrusted. *File properties → Digital Signatures* reports that the certificate chain ends in an untrusted root, and security prompts show **Unknown publisher**.
+
+To make the signature valid, install the **LSC-CA root certificate** from [github.com/LSC-Labs/Root-Certificates](https://github.com/LSC-Labs/Root-Certificates):
+
+- Download: [`LSC_(Root)_CA.crt`](https://github.com/LSC-Labs/Root-Certificates/raw/main/LSC_(Root)_CA.crt)
+- First compare its SHA-256 fingerprint with the value published in that repository:
+  `E6:DF:59:ED:77:3F:7B:E1:B8:C6:50:81:BC:EE:A9:BE:4C:04:BE:D6:9C:6C:B2:61:78:C7:9B:8C:10:23:E4:8A`
+- Then import it into *Local Computer → Trusted Root Certification Authorities*. The repository's README has step-by-step instructions.
+
+Only the root certificate is needed. The intermediate CA is embedded in the signature. Install the root only if you trust LSC Labs: Windows will then trust every certificate this CA issues.
+
+After that, the signature is shown as valid and prompts name **LSC-Labs** as the publisher.
+
+#### 2. SmartScreen (reputation)
+
+Microsoft Defender SmartScreen is a separate check and **does not depend on the installed root certificate**. It checks files that come from the internet, that is, files carrying the "Mark of the Web". Files extracted from a downloaded zip with Windows Explorer inherit this mark. SmartScreen decides based on *reputation*: how often Microsoft has seen this file or signing certificate without problems.
+
+A new release, signed with a certificate Microsoft does not know, has no reputation. On the first start, Windows therefore usually shows:
+
+> **Windows protected your PC** – Microsoft Defender SmartScreen prevented an unrecognized app from starting.
+
+To start the app anyway:
+
+- Click **More info**, check the publisher and file name, then click **Run anyway**. This is needed once per file.
+- Or remove the mark before unzipping: right-click the downloaded zip → *Properties* → check **Unblock** → *OK*, then extract it. In PowerShell: `Unblock-File .\OnAirNotifier-win-x64.zip`.
+
+Notes:
+
+- On Windows 11 with **Smart App Control** enabled, apps without reputation and without a signature from a publicly trusted CA can be blocked completely, without a "Run anyway" option.
+- In managed environments, administrators can distribute the root certificate and SmartScreen settings through Group Policy or Intune.
+- Only a code signing certificate from a publicly trusted CA (or a service such as Azure Trusted Signing) can build reputation with Microsoft over time. Even then, new certificates usually start with SmartScreen warnings.
+
 ## Objectives
 
 - **Detect local media usage automatically.** No manual switching: the app notices when any application on the PC starts using the webcam or the microphone.

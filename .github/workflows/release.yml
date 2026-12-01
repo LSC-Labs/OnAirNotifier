@@ -91,7 +91,10 @@ jobs:
               foreach ($name in 'OnAirNotifier.exe', 'OnAirNotifier.dll', 'PLibNetCore.dll') { Join-Path $dir $name }
             }
 
-            $signArgs = @('sign', '/f', $pfx, '/fd', 'sha256', '/tr', 'http://timestamp.digicert.com', '/td', 'sha256')
+            # /ac embeds the LSC-Labs intermediate CA, so users only need to trust the
+            # LSC-CA root (https://github.com/LSC-Labs/Root-Certificates)
+            $signArgs = @('sign', '/f', $pfx, '/ac', 'build/LSC_Labs_CA.crt',
+                          '/fd', 'sha256', '/tr', 'http://timestamp.digicert.com', '/td', 'sha256')
             if ($env:PFX_PASSWORD) { $signArgs += @('/p', $env:PFX_PASSWORD) }
 
             & $signtool.FullName @signArgs @files
@@ -135,3 +138,10 @@ jobs:
             | `OnAirNotifier-win-x64.zip` | Program files only. Requires the [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0). |
 
             Requires Windows 10/11 (x64) and an [OnAir Light](https://github.com/LSC-Labs/OnAir-Light) in the network.
+
+            **Signature and SmartScreen**
+
+            The program files are signed by **LSC-Labs**. Windows shows the signature as valid once the
+            [LSC-CA root certificate](https://github.com/LSC-Labs/Root-Certificates) is installed.
+            Windows SmartScreen may still warn on the first start ("Windows protected your PC") -
+            choose *More info → Run anyway*. See the [README](https://github.com/LSC-Labs/OnAirNotifier#signature-and-windows-smartscreen) for details.
