@@ -91,8 +91,13 @@ jobs:
               foreach ($name in 'OnAirNotifier.exe', 'OnAirNotifier.dll', 'PLibNetCore.dll') { Join-Path $dir $name }
             }
 
-            # /ac embeds the LSC-Labs intermediate CA, so users only need to trust the
-            # LSC-CA root (https://github.com/LSC-Labs/Root-Certificates)
+            # signtool only embeds the chain (intermediate CA) if it can build it up to a
+            # trusted root. Trust the public LSC-CA root on this (temporary) runner, so the
+            # LSC-Labs intermediate is embedded and users only need to install the root
+            # (https://github.com/LSC-Labs/Root-Certificates).
+            Import-Certificate -FilePath build/LSC_Root_CA.crt -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+            Import-Certificate -FilePath build/LSC_Labs_CA.crt -CertStoreLocation Cert:\LocalMachine\CA   | Out-Null
+
             $signArgs = @('sign', '/f', $pfx, '/ac', 'build/LSC_Labs_CA.crt',
                           '/fd', 'sha256', '/tr', 'http://timestamp.digicert.com', '/td', 'sha256')
             if ($env:PFX_PASSWORD) { $signArgs += @('/p', $env:PFX_PASSWORD) }
@@ -100,9 +105,14 @@ jobs:
             & $signtool.FullName @signArgs @files
             if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
 
-            $files | ForEach-Object {
-              $sig = Get-AuthenticodeSignature $_
-              Write-Host "$_ : $($sig.SignerCertificate.Subject) / timestamp: $($null -ne $sig.TimeStamperCertificate)"
+            # Verify: valid Authenticode signature, chain up to LSC-CA, timestamp present
+            & $signtool.FullName verify /pa /v @files
+            if ($LASTEXITCODE -ne 0) { throw "signature verification failed" }
+
+            foreach ($file in $files) {
+              $sig = Get-AuthenticodeSignature $file
+              Write-Host "$file : $($sig.Status) / $($sig.SignerCertificate.Subject) / timestamp: $($null -ne $sig.TimeStamperCertificate)"
+              if ($sig.Status -ne 'Valid' -or $null -eq $sig.TimeStamperCertificate) { throw "invalid signature: $file" }
             }
           }
           finally {
