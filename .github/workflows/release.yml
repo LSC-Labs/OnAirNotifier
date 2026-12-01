@@ -86,9 +86,11 @@ jobs:
                         Sort-Object FullName -Descending | Select-Object -First 1
             if (-not $signtool) { throw "signtool.exe not found" }
 
-            # Only our own assemblies - the .NET runtime files are already signed by Microsoft
+            # Only our own assemblies (incl. the language packs <lang>\OnAirNotifier.resources.dll) -
+            # the .NET runtime files are already signed by Microsoft
             $files = foreach ($dir in 'out/standalone/OnAirNotifier', 'out/runtime/OnAirNotifier') {
               foreach ($name in 'OnAirNotifier.exe', 'OnAirNotifier.dll', 'PLibNetCore.dll') { Join-Path $dir $name }
+              Get-ChildItem -Path $dir -Recurse -Filter 'OnAirNotifier.resources.dll' | ForEach-Object { $_.FullName }
             }
 
             # signtool only embeds the chain (intermediate CA) if it can build it up to a

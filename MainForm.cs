@@ -8,10 +8,7 @@ using PLibNet.Application;
 using PLibNet.Event;
 using System.Diagnostics;
 using System.Windows.Forms;
-using System.Diagnostics.Eventing.Reader;
 using System.Net.Http;
-using System.Security.Policy;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace OnAirNotifier
@@ -31,9 +28,18 @@ namespace OnAirNotifier
         // Currently only one device...
         private readonly COnAirDevice oOnAirDevice;
 
+        // Tray menu items (texts are set in applyTexts)
+        private readonly ToolStripMenuItem m_oTrayShowItem = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem m_oTraySettingsItem = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem m_oTrayExitItem = new ToolStripMenuItem();
+
+        // Download page of a new version (shown in the tray notification)
+        private string? m_strUpdateUrl;
+
         public MainForm()
         {
             InitializeComponent();
+            applyTexts();
             InitializeData();
 
             // Link into the message bus of the application
@@ -47,6 +53,25 @@ namespace OnAirNotifier
             Shown += MainForm_Shown;
             Resize += MainForm_Resize;
         }
+        /// <summary>
+        /// Set all texts in the current UI language (also called after the language was changed)
+        /// </summary>
+        void applyTexts()
+        {
+            optionsToolStripMenuItem.Text = Strings.Menu_Options;
+            settingsToolStripMenuItem.Text = Strings.Menu_Settings;
+            settingsToolStripMenuItem.ToolTipText = Strings.Menu_SettingsTip;
+            openDeviceSettingsToolStripMenuItem.Text = Strings.Menu_OpenDeviceAdmin;
+            openDeviceSettingsToolStripMenuItem.ToolTipText = Strings.Menu_OpenDeviceAdminTip;
+            helpToolStripMenuItem.Text = Strings.Menu_Help;
+            aboutToolStripMenuItem.Text = Strings.Menu_About;
+            labelStatus.Text = Strings.Status_Ready;
+
+            m_oTrayShowItem.Text = Strings.Tray_Show;
+            m_oTraySettingsItem.Text = Strings.Tray_Settings;
+            m_oTrayExitItem.Text = Strings.Tray_Exit;
+        }
+
         void InitializeData()
         {
             // Adjust autostart settings if needed...
@@ -62,7 +87,14 @@ namespace OnAirNotifier
 #if !DEBUG
             bool bAutoStart = Data.Settings.AutoStart;
             string strProgPath = Application.ExecutablePath;
-            ;
+            // ClickOnce: start via the start menu shortcut (.appref-ms), so ClickOnce
+            // checks for updates on logon - starting the .exe in the ClickOnce cache would bypass it
+            if (bAutoStart && CClickOnce.IsNetworkDeployed)
+            {
+                string? strShortcut = CClickOnce.findStartMenuShortcut();
+                if (strShortcut != null) strProgPath = strShortcut;
+                else Appl.Log.logInfo("ClickOnce start menu shortcut not found - autostart uses {0}", strProgPath);
+            }
             string strProgName = Appl.getProgName();
             using (RegistryKey? oKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
             {
@@ -98,10 +130,10 @@ namespace OnAirNotifier
                 string strMessage = "";
                 DeviceStatus oStatus = (DeviceStatus)oMsg;
                 string strBatPower = oStatus.bat.available ? $" / {oStatus.bat.volt:F2}V" : "";
-                strMessage = string.Format("{0} : Cameras are {1}, Microphones are {2} - (WiFi {3}dB{4})",
+                strMessage = string.Format(Strings.Status_Device,
                                                    oStatus.wifi.hostname,
-                                                   oStatus.onair.isCamOn ? "ON" : "OFF",
-                                                   oStatus.onair.isMicOn ? "ON" : "OFF",
+                                                   oStatus.onair.isCamOn ? Strings.State_On : Strings.State_Off,
+                                                   oStatus.onair.isMicOn ? Strings.State_On : Strings.State_Off,
                                                    oStatus.wifi.rssi,
                                                    strBatPower);
                 if (this.InvokeRequired)
@@ -169,6 +201,57 @@ namespace OnAirNotifier
             {
                 WindowState = FormWindowState.Minimized;
                 Hide();
+            }
+
+            // ClickOnce installations are updated by ClickOnce itself - no own update check
+            if (CUpdateChecker.IsClickOnceDeployment)
+            {
+                Appl.Log.logInfo("ClickOnce deployment - update check is done by ClickOnce");
+            }
+            else if (Data.Settings.CheckForUpdates)
+            {
+                _ = checkForUpdateOnStartupAsync();
+            }
+        }
+
+        /// <summary>
+        /// Check for a new released version and show a tray notification, if there is one.
+        /// Errors (e.g. no internet connection) are only logged.
+        /// </summary>
+        private async Task checkForUpdateOnStartupAsync()
+        {
+            try
+            {
+                CUpdateCheckResult oResult = await CUpdateChecker.checkAsync();
+                Appl.Log.logInfo("Update check: installed {0}, latest {1}", oResult.Installed, oResult.Latest);
+                if (oResult.IsUpdateAvailable && m_oTrayIcon != null && !IsDisposed)
+                {
+                    m_strUpdateUrl = oResult.DownloadUrl;
+                    m_oTrayIcon.ShowBalloonTip(15000,
+                        Strings.Update_NotifyTitle,
+                        string.Format(Strings.Update_NotifyText, CUpdateChecker.format(oResult.Latest), CUpdateChecker.format(oResult.Installed)),
+                        ToolTipIcon.Info);
+                }
+            }
+            catch (Exception ex)
+            {
+                Appl.Log.logException(ex, "Checking for a new version");
+            }
+        }
+
+        /// <summary>
+        /// Click on the "new version" notification: open the download page
+        /// </summary>
+        private void OnTrayBalloonTipClicked(object? sender, EventArgs e)
+        {
+            if (m_strUpdateUrl == null) return;
+            try
+            {
+                CUpdateChecker.openInBrowser(m_strUpdateUrl);
+            }
+            catch (Exception ex)
+            {
+                Appl.Log.logException(ex, "Opening download page {0}", m_strUpdateUrl);
             }
         }
 
@@ -284,6 +367,10 @@ namespace OnAirNotifier
             this.TopMost = false;
             if (oSettingForm.ShowDialog(this) == DialogResult.OK)
             {
+                // Language may have been changed - switch immediately
+                Localization.apply(Data.Settings.Language);
+                applyTexts();
+
                 oOnAirDevice.setAddress(Data.Settings.OnAirLightUrl);
                 // Correct the autostart settings - if needed..
                 checkAutoStart();
@@ -322,24 +409,27 @@ namespace OnAirNotifier
         /// </summary>
         void loadTrayIcon()
         {
-            // Initialize Tray Icon
-            var oDefaultItem = new ToolStripMenuItem("Show", null, OnShowForm);
-            oDefaultItem.Font = new Font(oDefaultItem.Font, FontStyle.Bold);
+            // Initialize Tray Icon (texts are set in applyTexts)
+            m_oTrayShowItem.Click += OnShowForm;
+            m_oTrayShowItem.Font = new Font(m_oTrayShowItem.Font, FontStyle.Bold);
+            m_oTraySettingsItem.Click += OnShowSettingsDialog;
+            m_oTrayExitItem.Click += OnExit;
             m_oTrayIcon = new NotifyIcon()
             {
                 Icon = Resources.CamOff,
                 ContextMenuStrip = new ContextMenuStrip()
                 {
                     Items = {
-                        oDefaultItem,
-                        new ToolStripMenuItem("Settings ...", null, OnShowSettingsDialog),
-                        new ToolStripMenuItem("Exit", null, OnExit),
+                        m_oTrayShowItem,
+                        m_oTraySettingsItem,
+                        m_oTrayExitItem,
                     }
                 },
                 Visible = true,
-                Text = "OnAirLight"
+                Text = "OnAir Notifier"
             };
             m_oTrayIcon.DoubleClick += OnShowForm;
+            m_oTrayIcon.BalloonTipClicked += OnTrayBalloonTipClicked;
         }
 
         void updateTrayIcon(bool bIsCamInUse, bool bIsMicInUse)
@@ -436,12 +526,7 @@ namespace OnAirNotifier
         {
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo
-                {
-                    FileName = oOnAirDevice.Address,
-                    UseShellExecute = true
-                };
-                Process.Start(psi);
+                CUpdateChecker.openInBrowser(oOnAirDevice.Address);
             }
             catch (Exception ex)
             {

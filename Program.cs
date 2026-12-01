@@ -29,6 +29,9 @@ namespace OnAirNotifier
 #endif
                 Appl.Log.logInfo("Starting application OnAirNotifier");
 
+                // UI language (system language, unless one was selected in the settings)
+                Data.Localization.apply(Data.Settings.Language);
+
                 // To customize application configuration such as set high DPI settings or default font,
                 // see https://aka.ms/applicationconfiguration.
                 ApplicationConfiguration.Initialize();

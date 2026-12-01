@@ -15,12 +15,13 @@ namespace OnAirNotifier.Forms
         public AboutBox()
         {
             InitializeComponent();
-            this.Text = String.Format("Info über {0}", AssemblyTitle);
+            this.Text = String.Format(Properties.Strings.About_Title, AssemblyTitle);
             this.labelProductName.Text = AssemblyProduct;
-            this.labelVersion.Text = String.Format("Version {0}", Appl.getProgVersion());
+            this.labelVersion.Text = String.Format(Properties.Strings.About_Version, Appl.getProgVersion());
             this.labelCopyright.Text = AssemblyCopyright;
             this.labelCompanyName.Text = AssemblyCompany;
-            this.textBoxDescription.Text = AssemblyDescription;
+            this.textBoxDescription.Text = Properties.Strings.About_Description;
+            this.okButton.Text = Properties.Strings.Button_OK;
         }
 
         #region Assemblyattributaccessoren

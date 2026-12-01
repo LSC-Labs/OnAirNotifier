@@ -13,7 +13,7 @@ All versions are listed on the [releases page](https://github.com/LSC-Labs/OnAir
 
 ### Signature and Windows SmartScreen
 
-The program files (`OnAirNotifier.exe`, `OnAirNotifier.dll`, `PLibNetCore.dll`) are signed with a code signing certificate issued by the LSC Labs certificate authority:
+The program files (`OnAirNotifier.exe`, `OnAirNotifier.dll`, `PLibNetCore.dll` and the language packs) are signed with a code signing certificate issued by the LSC Labs certificate authority:
 
 ```text
 LSC-CA (root)  →  LSC-Labs (intermediate CA)  →  LSC-Labs (code signing)
@@ -93,17 +93,29 @@ Build or flash the light as described in that repository. Then enter its address
 
 3. **Status and resync.** The app polls `/status` about every 10 seconds to show the light's state. It also re-sends its own state every 10 minutes, so the light recovers after a reboot.
 4. **Exit.** When the app is closed (including Windows logoff/shutdown), it sends `/media/off` so this PC no longer keeps the light on.
+5. **Update check.** On startup, the app asks GitHub for the latest release (`api.github.com/repos/LSC-Labs/OnAirNotifier/releases/latest`). If it is newer than the installed version, a Windows notification appears; clicking it opens the download page. Errors, such as no internet connection, are only logged.
+   This check is **off for ClickOnce installations** (publish profiles with web download link), because ClickOnce updates the app itself. The app detects this by the `ClickOnce_IsNetworkDeployed` environment variable of the ClickOnce launcher, or by running from the ClickOnce cache (`%LOCALAPPDATA%\Apps\2.0`), for example when started by the autostart entry. In that case the update options in the settings are disabled.
+   For ClickOnce installations, the autostart entry points to the start menu shortcut (`.appref-ms`) instead of the `.exe` in the ClickOnce cache, so ClickOnce also checks for updates when the app starts with Windows.
+
+### Languages
+
+The user interface is available in **English, German, Italian, Spanish and French**. By default the app uses the Windows display language; other languages fall back to English. The language can be changed in the settings and is applied immediately.
+
+The texts are in `Properties/Strings.resx` (English) and `Properties/Strings.<lang>.resx` (`de`, `it`, `es`, `fr`). To add a language, add a `Strings.<lang>.resx` with the same keys and add the code to `Localization.SupportedLanguages` and `SatelliteResourceLanguages` in the project file.
 
 ### Settings
 
 You can change these in the settings dialog of the app:
 
-| Setting          | Default             | Description                              |
-|------------------|---------------------|------------------------------------------|
-| On Air light URL | `http://onairlight` | Base URL of the On Air light             |
-| Always on top    | off                 | Keep the main window above other windows |
-| Minimize to tray | off                 | Start minimized in the system tray       |
-| Start with logon | on                  | Registers the app under `HKCU\...\Run`   |
+| Setting                           | Default             | Description                                                                            |
+|-----------------------------------|---------------------|----------------------------------------------------------------------------------------|
+| On Air light URL                  | `http://onairlight` | Base URL of the On Air light                                                           |
+| Always on top                     | off                 | Keep the main window above other windows                                               |
+| Minimize to tray                  | off                 | Start minimized in the system tray                                                     |
+| Start with logon                  | on                  | Registers the app under `HKCU\...\Run` (ClickOnce: its start menu shortcut)            |
+| Language                          | system default      | User interface language                                                                |
+| Check for new versions on startup | on                  | Shows a notification when a new release is available (not for ClickOnce installations) |
+| *Check now* (button)              | –                   | Checks immediately and shows the result in the dialog                                  |
 
 Command line options are defined in `Arguments.xml`. One example is `LogFile:<path>`, which writes a log file.
 
@@ -111,11 +123,12 @@ Command line options are defined in `Arguments.xml`. One example is `LogFile:<pa
 
 ```
 OnAirNotifier.sln / .csproj   WinForms application (.NET 8, Windows only)
-Controls/                     Media watchers (camera/microphone) and the REST client for the light
+Controls/                     Media watchers (camera/microphone), REST client for the light, update check
 Models/                       Request/response and device status models
-Data/                         Settings and application messages
+Data/                         Settings, localization and application messages
 Forms/                        Settings and About dialogs
 Resources/                    Icons and images
+Properties/Strings*.resx      UI texts (en, de, it, es, fr)
 Properties/PublishProfiles/   ClickOnce publish profiles
 libs/PLibNetCoreV4/           Git submodule: PLibNetCore library (application runtime, config, logging, arguments, message bus)
 ```
@@ -188,12 +201,12 @@ The workflow attaches both files to a GitHub release. The links under [Download]
 
 #### Code signing in the workflow
 
-The workflow signs `OnAirNotifier.exe`, `OnAirNotifier.dll` and `PLibNetCore.dll` (with an SHA-256 signature and a timestamp) using the certificate stored in two repository secrets (*Settings → Secrets and variables → Actions*):
+The workflow signs `OnAirNotifier.exe`, `OnAirNotifier.dll`, `PLibNetCore.dll` and the language packs `<lang>/OnAirNotifier.resources.dll` (with an SHA-256 signature and a timestamp) using the certificate stored in two repository secrets (*Settings → Secrets and variables → Actions*):
 
-| Secret                   | Value                                                  |
-|--------------------------|--------------------------------------------------------|
-| `CODE_SIGN_PFX_BASE64`   | The `.pfx` file, base64 encoded                        |
-| `CODE_SIGN_PFX_PASSWORD` | The `.pfx` password (only needed if the file has one)  |
+| Secret                   | Value                                                 |
+|--------------------------|-------------------------------------------------------|
+| `CODE_SIGN_PFX_BASE64`   | The `.pfx` file, base64 encoded                       |
+| `CODE_SIGN_PFX_PASSWORD` | The `.pfx` password (only needed if the file has one) |
 
 Create the base64 value with `base64 -i "LSC-Labs_(Code_Sign).pfx" | pbcopy` (macOS) or `[Convert]::ToBase64String([IO.File]::ReadAllBytes("LSC-Labs_(Code_Sign).pfx")) | Set-Clipboard` (PowerShell). If `CODE_SIGN_PFX_BASE64` is not set, the packages are built unsigned and the run shows a warning.
 

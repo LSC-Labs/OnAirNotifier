@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Menu_SettingsTip" xml:space="preserve">
+    <value>Paramètres d'OnAir Notifier (locaux)</value>
+  </data>
+  <data name="Menu_OpenDeviceAdmin" xml:space="preserve">
+    <value>Ouvrir l'interface d'administration de l'appareil</value>
+  </data>
+  <data name="Menu_OpenDeviceAdminTip" xml:space="preserve">
+    <value>Ouvre l'interface d'administration de l'OnAir Light dans le navigateur</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Aide</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Prêt...</value>
+  </data>
+  <data name="Status_Device" xml:space="preserve">
+    <value>{0} : caméra {1}, microphone {2} (Wi-Fi {3} dBm{4})</value>
+  </data>
+  <data name="State_On" xml:space="preserve">
+    <value>ON</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>OFF</value>
+  </data>
+  <data name="Tray_Show" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Paramètres...</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>On Air Notifier - Paramètres</value>
+  </data>
+  <data name="Settings_GroupLight" xml:space="preserve">
+    <value>OnAir Light</value>
+  </data>
+  <data name="Settings_Address" xml:space="preserve">
+    <value>Adresse (URL)</value>
+  </data>
+  <data name="Settings_GroupWindow" xml:space="preserve">
+    <value>Fenêtre</value>
+  </data>
+  <data name="Settings_AlwaysOnTop" xml:space="preserve">
+    <value>Toujours au premier plan</value>
+  </data>
+  <data name="Settings_MinimizeToTray" xml:space="preserve">
+    <value>Réduire dans la zone de notification</value>
+  </data>
+  <data name="Settings_Autostart" xml:space="preserve">
+    <value>Démarrer avec Windows</value>
+  </data>
+  <data name="Settings_GroupLanguage" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Settings_LanguageSystem" xml:space="preserve">
+    <value>Langue du système ({0})</value>
+  </data>
+  <data name="Settings_GroupUpdates" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="Settings_CheckOnStartup" xml:space="preserve">
+    <value>Rechercher de nouvelles versions au démarrage</value>
+  </data>
+  <data name="Settings_CheckNow" xml:space="preserve">
+    <value>Vérifier maintenant</value>
+  </data>
+  <data name="Settings_InstalledVersion" xml:space="preserve">
+    <value>Version installée : {0}</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Vérification...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Vous utilisez la dernière version.</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>La version {0} est disponible - cliquez ici pour la télécharger.</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Échec de la vérification : {0}</value>
+  </data>
+  <data name="Update_ManagedByClickOnce" xml:space="preserve">
+    <value>Les mises à jour sont installées automatiquement par ClickOnce.</value>
+  </data>
+  <data name="Update_NotifyTitle" xml:space="preserve">
+    <value>Nouvelle version disponible</value>
+  </data>
+  <data name="Update_NotifyText" xml:space="preserve">
+    <value>OnAir Notifier {0} est disponible (installée : {1}). Cliquez ici pour ouvrir la page de téléchargement.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>À propos de {0}</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>OnAir Notifier est un client pour l'OnAir Light.&#xD;
+&#xD;
+Il surveille les caméras et les microphones locaux et envoie leur état à l'OnAir Light.&#xD;
+Il affiche aussi l'état actuel de l'OnAir Light et ouvre son interface d'administration pour la configuration.</value>
+  </data>
+</root>

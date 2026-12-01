@@ -43,6 +43,24 @@ namespace OnAirNotifier.Data
             set { Appl.UserConfig.setValue(APP_SECTION, "OnAirLightUrl", value); }
         }
 
+        /// <summary>
+        /// UI language as two letter code ("de", "en", ...) - empty = system language
+        /// </summary>
+        static public string Language
+        {
+            get { return (Appl.getConfigValue(APP_SECTION, "Language", "") ?? ""); }
+            set { Appl.UserConfig.setValue(APP_SECTION, "Language", value ?? ""); }
+        }
+
+        /// <summary>
+        /// Check for a new released version on startup
+        /// </summary>
+        static public bool CheckForUpdates
+        {
+            get { return (getConfigValueAsBool("CheckForUpdates", true)); }
+            set { Appl.UserConfig.setValue(APP_SECTION, "CheckForUpdates", value ? "1" : "0"); }
+        }
+
             
 
     }
