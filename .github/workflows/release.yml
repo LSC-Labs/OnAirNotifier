@@ -1,0 +1,95 @@
+# Builds the two downloadable packages of OnAir Notifier:
+#   OnAirNotifier-win-x64-standalone.zip  - includes the .NET runtime, runs on any Windows x64
+#   OnAirNotifier-win-x64.zip             - program files only, needs the .NET 8 Desktop Runtime
+#
+# Push a version tag (e.g. "git tag v1.0.7 && git push origin v1.0.7") to build both
+# packages and publish them as a GitHub release. Fixed download links for a web page:
+#   https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64-standalone.zip
+#   https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64.zip
+#
+# A manual run (Actions -> "Build release packages" -> Run workflow) only builds the
+# packages and keeps them as workflow artifacts; it does not create a release.
+
+name: Build release packages
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: OnAirNotifier.csproj
+  RID: win-x64
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout (including PLibNetCoreV4 submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          } else {
+            # Manual run: version from the project file
+            $version = ([xml](Get-Content $env:PROJECT)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $version"
+
+      - name: Publish standalone (self-contained)
+        run: >
+          dotnet publish ${{ env.PROJECT }} -c Release -r ${{ env.RID }} --self-contained true
+          -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none -p:DebugSymbols=false
+          -o out/standalone/OnAirNotifier
+
+      - name: Publish framework-dependent (needs .NET 8 Desktop Runtime)
+        run: >
+          dotnet publish ${{ env.PROJECT }} -c Release -r ${{ env.RID }} --self-contained false
+          -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none -p:DebugSymbols=false
+          -o out/runtime/OnAirNotifier
+
+      - name: Create zip files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path out/standalone/OnAirNotifier -DestinationPath dist/OnAirNotifier-$env:RID-standalone.zip
+          Compress-Archive -Path out/runtime/OnAirNotifier    -DestinationPath dist/OnAirNotifier-$env:RID.zip
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnAirNotifier-${{ steps.version.outputs.version }}
+          path: dist/*.zip
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: OnAir Notifier ${{ steps.version.outputs.version }}
+          files: dist/*.zip
+          body: |
+            **Downloads**
+
+            | File | Contents |
+            |------|----------|
+            | `OnAirNotifier-win-x64-standalone.zip` | Standalone: includes the .NET runtime. Unzip and start `OnAirNotifier.exe`. |
+            | `OnAirNotifier-win-x64.zip` | Program files only. Requires the [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0). |
+
+            Requires Windows 10/11 (x64) and an [OnAir Light](https://github.com/LSC-Labs/OnAir-Light) in the network.

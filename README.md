@@ -2,6 +2,15 @@
 
 A small Windows tray application that tells an **"On Air" light** in your network when your camera or microphone is in use. When you join a video call, the light outside your door goes on automatically. When the call ends, it goes off again.
 
+## Download
+
+| Package                                                                                                                                         | Contents                                                                                                           |
+|-------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| [OnAirNotifier-win-x64-standalone.zip](https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64-standalone.zip) | Standalone: includes the .NET runtime. Unzip and start `OnAirNotifier.exe`.                                        |
+| [OnAirNotifier-win-x64.zip](https://github.com/LSC-Labs/OnAirNotifier/releases/latest/download/OnAirNotifier-win-x64.zip)                       | Program files only. Requires the [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0). |
+
+All versions are listed on the [releases page](https://github.com/LSC-Labs/OnAirNotifier/releases).
+
 ## Objectives
 
 - **Detect local media usage automatically.** No manual switching: the app notices when any application on the PC starts using the webcam or the microphone.
@@ -45,12 +54,12 @@ Build or flash the light as described in that repository. Then enter its address
 
 You can change these in the settings dialog of the app:
 
-| Setting               | Default             | Description                                    |
-|-----------------------|---------------------|------------------------------------------------|
-| On Air light URL      | `http://onairlight` | Base URL of the On Air light                   |
-| Always on top         | off                 | Keep the main window above other windows       |
-| Minimize to tray      | off                 | Start minimized in the system tray             |
-| Start with logon      | on                  | Registers the app under `HKCU\...\Run`         |
+| Setting          | Default             | Description                              |
+|------------------|---------------------|------------------------------------------|
+| On Air light URL | `http://onairlight` | Base URL of the On Air light             |
+| Always on top    | off                 | Keep the main window above other windows |
+| Minimize to tray | off                 | Start minimized in the system tray       |
+| Start with logon | on                  | Registers the app under `HKCU\...\Run`   |
 
 Command line options are defined in `Arguments.xml`. One example is `LogFile:<path>`, which writes a log file.
 
@@ -115,15 +124,40 @@ The output is written to `bin/<Configuration>/net8.0-windows/OnAirNotifier.exe`.
 
 > Debug builds write a log to `C:\temp\OnAirNotifier.log`.
 
-### 3. Publish (ClickOnce)
+### 3. Release packages (GitHub Actions)
+
+The workflow [.github/workflows/release.yml](.github/workflows/release.yml) builds two zip files on Windows:
+
+| File                                   | Contents                                              |
+|----------------------------------------|-------------------------------------------------------|
+| `OnAirNotifier-win-x64-standalone.zip` | Self-contained, includes the .NET runtime             |
+| `OnAirNotifier-win-x64.zip`            | Framework-dependent, needs the .NET 8 Desktop Runtime |
+
+To create a release, push a version tag. The tag sets the program version:
+
+```bash
+git tag v1.0.7
+git push origin v1.0.7
+```
+
+The workflow attaches both files to a GitHub release. The links under [Download](#download) always point to the latest release. A manual run (*Actions → Build release packages → Run workflow*) only builds the zip files as workflow artifacts and does not create a release.
+
+To build the same packages locally (on Windows; on macOS/Linux add `-p:EnableWindowsTargeting=true`):
+
+```bash
+dotnet publish OnAirNotifier.csproj -c Release -r win-x64 --self-contained true  -p:DebugType=none -o out/standalone
+dotnet publish OnAirNotifier.csproj -c Release -r win-x64 --self-contained false -p:DebugType=none -o out/runtime
+```
+
+### 4. Publish (ClickOnce)
 
 There are three publish profiles in `Properties/PublishProfiles/`:
 
-| Profile             | Runtime                      | Description                              |
-|---------------------|------------------------------|------------------------------------------|
-| `ClickOnceProfile`  | framework-dependent, any CPU | ClickOnce install with auto-update       |
-| `DotNet-Runtime`    | framework-dependent, win-x64 | Requires the .NET 8 Desktop Runtime      |
-| `DotNet-Standalone` | self-contained, win-x64      | Includes the .NET runtime                |
+| Profile             | Runtime                      | Description                         |
+|---------------------|------------------------------|-------------------------------------|
+| `ClickOnceProfile`  | framework-dependent, any CPU | ClickOnce install with auto-update  |
+| `DotNet-Runtime`    | framework-dependent, win-x64 | Requires the .NET 8 Desktop Runtime |
+| `DotNet-Standalone` | self-contained, win-x64      | Includes the .NET runtime           |
 
 Publish from Visual Studio: right-click the project, choose **Publish**, then select the profile.
 

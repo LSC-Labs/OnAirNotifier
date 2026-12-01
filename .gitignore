@@ -13,6 +13,8 @@
 [Dd]ebug/
 [Rr]elease/
 publish/
+out/
+dist/
 [Pp]ublished/
 *.publishproj
 app.publish/
