@@ -30,12 +30,12 @@ jobs:
 
     steps:
       - name: Checkout (including PLibNetCoreV4 submodule)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -130,14 +130,14 @@ jobs:
           Get-ChildItem dist | Format-Table Name, Length
 
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: OnAirNotifier-${{ steps.version.outputs.version }}
           path: dist/*.zip
 
       - name: Publish GitHub release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: OnAir Notifier ${{ steps.version.outputs.version }}
           files: dist/*.zip
