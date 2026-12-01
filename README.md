@@ -5,9 +5,20 @@ A small Windows tray application that tells an **"On Air" light** in your networ
 ## Objectives
 
 - **Detect local media usage automatically.** No manual switching: the app notices when any application on the PC starts using the webcam or the microphone.
-- **Signal the status to an On Air light.** The light is a network device (an ESP-based "OnAir Light") that is controlled through a simple HTTP/REST interface.
+- **Signal the status to an On Air light.** The light is a network device (the ESP-based [OnAir Light](https://github.com/LSC-Labs/OnAir-Light)) that is controlled through a simple HTTP/REST interface.
 - **Stay out of the way.** The app runs in the system tray, can start with Windows logon, and shows the current state through its tray icon.
 - **Support several PCs per light.** The light keeps track of each client separately. It stays on while at least one PC reports active media.
+
+## Hardware: OnAir Light
+
+The matching hardware is the **OnAir Light** at [github.com/LSC-Labs/OnAir-Light](https://github.com/LSC-Labs/OnAir-Light). It is open-source (MIT) firmware for a Wemos D1 mini (ESP8266). The firmware supports:
+
+- REST API and MQTT, for smart-home integration
+- several clients at the same time, and several networked lights
+- RF433 remote controls, a button, LED strips up to 50 W and an optional battery/UPS
+- a web admin interface, OTA firmware updates and config backup/restore
+
+Build or flash the light as described in that repository. Then enter its address in this app's settings (default `http://onairlight`).
 
 ## How it works
 
