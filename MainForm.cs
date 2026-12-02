@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using OnAirNotifier.Controls;
 using OnAirNotifier.Data;
 using OnAirNotifier.Forms;
@@ -21,6 +21,12 @@ namespace OnAirNotifier
         private NotifyIcon? m_oTrayIcon;
         private readonly CWebCamWatcher m_oWebCamWatcher = new CWebCamWatcher();
         private readonly CMicrophoneWatcher m_oMicrophoneWatcher = new CMicrophoneWatcher();
+        // Newer Windows builds no longer write the usage timestamps into the registry,
+        // so cameras and microphones are also detected via Media Foundation / WASAPI.
+        private readonly CCameraActivityMonitor m_oCameraMonitor = new CCameraActivityMonitor();
+        private readonly CAudioCaptureMonitor m_oAudioCaptureMonitor = new CAudioCaptureMonitor();
+        private bool m_bCameraMonitorRunning;
+        private bool m_bAudioCaptureMonitorFailed;
 
         private System.Windows.Forms.Timer m_oStatusTimer = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer m_oUpdateTimer = new System.Windows.Forms.Timer();
@@ -165,6 +171,7 @@ namespace OnAirNotifier
 
             loadTrayIcon();
 
+            startCameraMonitor();
             updateOnAirStatus();
             // If the registry watcher (WMI) is not available, the status timer still detects changes
             startWatcher(m_oWebCamWatcher, "webcam");
@@ -177,6 +184,20 @@ namespace OnAirNotifier
             m_oUpdateTimer.Start();
 
             oOnAirDevice.requestStatus();
+        }
+
+        private void startCameraMonitor()
+        {
+            try
+            {
+                m_oCameraMonitor.ActivityChanged += updateOnAirStatus;
+                m_oCameraMonitor.start();
+                m_bCameraMonitorRunning = true;
+            }
+            catch (Exception ex)
+            {
+                Appl.Log.logException(ex, "Starting camera activity monitor - using registry detection only");
+            }
         }
 
         private void startWatcher(CMediaNodeWatcher oWatcher, string strName)
@@ -271,6 +292,9 @@ namespace OnAirNotifier
         {
             m_oWebCamWatcher.Dispose();
             m_oMicrophoneWatcher.Dispose();
+            m_oCameraMonitor.ActivityChanged -= updateOnAirStatus;
+            m_oCameraMonitor.Dispose();
+            m_oAudioCaptureMonitor.Dispose();
             m_oStatusTimer.Stop();
             m_oStatusTimer.Dispose();
             m_oUpdateTimer.Stop();
@@ -451,11 +475,27 @@ namespace OnAirNotifier
         /// <returns></returns>
         private bool isLocalCameraInUse()
         {
-            return m_oWebCamWatcher.getActiveNodeCounter().Count() > 0;
+            if (m_bCameraMonitorRunning && m_oCameraMonitor.IsActive) return true;
+            // Fallback for older Windows versions (usage timestamps in the registry)
+            return m_oWebCamWatcher.getActiveNodeCounter().Any();
         }
         private bool isLocalMicrophoneInUse()
         {
-            return m_oMicrophoneWatcher.getActiveNodeCounter().Count() > 0;
+            if (!m_bAudioCaptureMonitorFailed)
+            {
+                try
+                {
+                    if (m_oAudioCaptureMonitor.isActive()) return true;
+                }
+                catch (Exception ex)
+                {
+                    // Log only once - this is polled every second
+                    m_bAudioCaptureMonitorFailed = true;
+                    Appl.Log.logException(ex, "Audio capture monitor - using registry detection only");
+                }
+            }
+            // Fallback for older Windows versions (usage timestamps in the registry)
+            return m_oMicrophoneWatcher.getActiveNodeCounter().Any();
         }
 
         #endregion
